@@ -2038,7 +2038,7 @@ function UI.particles(parent, opts)
 end;
 
 -- Animation payload is fetched from a hosted Lua module; no frame Base64 is embedded here.
-local ANIME_OVERLAY_FRAMES_RAW_URL = "https://avernushub.vercel.app/tsom.lua"
+local ANIME_OVERLAY_FRAMES_RAW_URL = ""
 local ANIME_OVERLAY_FRAME_COUNT = 0
 local ANIME_OVERLAY_FRAME_DURATION = 1 / 30
 local cachedAnimeOverlayFrames
