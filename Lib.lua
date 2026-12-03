@@ -35,7 +35,43 @@ NeverZen.Services.CoreGui = (gethui and gethui()) or NeverZen.Services.CoreGui o
 NeverZen.MinimumTabSize = 500;
 
 local Services : Services = NeverZen.Services;
+NeverZen.Invisible = true;
 
+local INVISIBLE_PROPS = {
+	GuiObject      = { "BackgroundTransparency" },
+	TextLabel      = { "TextTransparency", "TextStrokeTransparency" },
+	TextButton     = { "TextTransparency", "TextStrokeTransparency" },
+	TextBox        = { "TextTransparency", "TextStrokeTransparency" },
+	ImageLabel     = { "ImageTransparency" },
+	ImageButton    = { "ImageTransparency" },
+	ScrollingFrame = { "ScrollBarImageTransparency" },
+	UIStroke       = { "Transparency" },
+};
+
+local function lockInvisible(obj)
+	for className, props in pairs(INVISIBLE_PROPS) do
+		if obj:IsA(className) then
+			for _, prop in ipairs(props) do
+				pcall(function()
+					obj[prop] = 1;
+					obj:GetPropertyChangedSignal(prop):Connect(function()
+						if NeverZen.Invisible and obj[prop] ~= 1 then
+							obj[prop] = 1;
+						end
+					end);
+				end);
+			end
+		end
+	end
+end
+
+function NeverZen:MakeInvisible(root)
+	lockInvisible(root);
+	for _, d in ipairs(root:GetDescendants()) do
+		lockInvisible(d);
+	end
+	root.DescendantAdded:Connect(lockInvisible);
+end
 local function enumItem(enumType, wanted, fallbacks)
 	if not enumType then return nil end;
 	local ok, item = pcall(function() return enumType[wanted] end);
@@ -109,6 +145,9 @@ function NeverZen:SafeParent(instance)
 		end;
 	end;
 	setidentity(oldIdentity);
+		if NeverZen.Invisible then
+		NeverZen:MakeInvisible(instance);
+	end
 	return instance;
 end;
 
@@ -1148,6 +1187,13 @@ function NeverZen:SetBlur(frame : Frame,NoAutoBackground)
 	DepthOfField.FocusDistance = 0;
 	DepthOfField.InFocusRadius = 500;
 	DepthOfField.NearIntensity = 1;
+		if NeverZen.Invisible then
+		DepthOfField.Enabled = false;
+		Part.Transparency = 1;
+		Part:GetPropertyChangedSignal("Transparency"):Connect(function()
+			if Part.Transparency ~= 1 then Part.Transparency = 1 end;
+		end);
+	end
 
 	SurfaceGui.AlwaysOnTop = true;
 	SurfaceGui.Adornee = Part;
